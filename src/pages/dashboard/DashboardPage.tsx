@@ -27,7 +27,12 @@ function StatCard({
 }
 
 export default function DashboardPage() {
-  const { state, toggleBalanceVisibility, loadTransactions } = useWallet();
+  const {
+    state,
+    toggleBalanceVisibility,
+    loadTransactions,
+    clearError,
+  } = useWallet();
 
   // Load transactions once when the dashboard mounts
   useEffect(() => {
@@ -35,7 +40,7 @@ export default function DashboardPage() {
   }, [loadTransactions]);
 
   const balanceValue = state.balanceHidden
-    ? "AED ••••"
+    ? "AED ****"
     : formatAED(state.balance);
 
   const recent = state.transactions.slice(0, 3);
@@ -81,15 +86,26 @@ export default function DashboardPage() {
       {/* Recent activity: Loading / Error / Success */}
       {state.loading.transactions ? (
         <Card>
-          <div className="text-sm font-semibold">Loading transactions…</div>
+          <div className="text-sm font-semibold">Loading transactions...</div>
           <div className="mt-1 text-xs text-gray-500">Fetching mock data</div>
         </Card>
       ) : state.error ? (
         <Card className="ring-red-200/70">
-          <div className="text-sm font-semibold text-red-700">
-            Failed to load transactions
+          <div className="flex items-start justify-between gap-3">
+            <div>
+              <div className="text-sm font-semibold text-red-700">
+                Failed to load transactions
+              </div>
+              <div className="mt-1 text-sm text-red-700">{state.error}</div>
+            </div>
+            <Button
+              variant="ghost"
+              className="text-red-700 hover:bg-red-50"
+              onClick={clearError}
+            >
+              Dismiss
+            </Button>
           </div>
-          <div className="mt-1 text-sm text-red-700">{state.error}</div>
         </Card>
       ) : (
         <Card>
@@ -119,7 +135,7 @@ export default function DashboardPage() {
                       {tx.beneficiaryNameSnapshot}
                     </div>
                     <div className="mt-1 text-xs text-gray-500">
-                      {tx.channel} • {tx.status}
+                      {tx.channel} - {tx.status}
                     </div>
                   </div>
 

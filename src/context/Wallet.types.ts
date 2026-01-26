@@ -57,7 +57,9 @@ export type WalletState = {
   loading: {
     transactions: boolean;
     transfer: boolean;
+    beneficiaries: boolean;
   };
+
 
   error: string | null;
 };

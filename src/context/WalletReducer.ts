@@ -14,6 +14,9 @@ export type WalletAction =
   | { type: "LOAD_TRANSACTIONS_START" }
   | { type: "LOAD_TRANSACTIONS_SUCCESS"; payload: Transaction[] }
   | { type: "LOAD_TRANSACTIONS_ERROR"; payload: string }
+  | { type: "LOAD_BENEFICIARIES_START" }
+  | { type: "LOAD_BENEFICIARIES_SUCCESS"; payload: Beneficiary[] }
+  | { type: "LOAD_BENEFICIARIES_ERROR"; payload: string }
   | { type: "ADD_TRANSACTION"; payload: Transaction }
   | { type: "ADD_BENEFICIARY"; payload: Beneficiary }
   | { type: "TRANSFER_START" }
@@ -36,6 +39,7 @@ export const initialWalletState: WalletState = {
   loading: {
     transactions: false,
     transfer: false,
+    beneficiaries: false,
   },
 
   error: null,
@@ -91,6 +95,31 @@ export function walletReducer(
       };
     }
 
+    case "LOAD_BENEFICIARIES_START": {
+      return {
+        ...state,
+        loading: { ...state.loading, beneficiaries: true },
+        error: null,
+      };
+    }
+
+    case "LOAD_BENEFICIARIES_SUCCESS": {
+      return {
+        ...state,
+        loading: { ...state.loading, beneficiaries: false },
+        beneficiaries: action.payload,
+        error: null,
+      };
+    }
+
+    case "LOAD_BENEFICIARIES_ERROR": {
+      return {
+        ...state,
+        loading: { ...state.loading, beneficiaries: false },
+        error: action.payload,
+      };
+    }
+
     case "ADD_BENEFICIARY": {
       return {
         ...state,
@@ -119,11 +148,6 @@ export function walletReducer(
       };
     }
 
-    default: {
-      // If you ever add a new action and forget to handle it, TypeScript can help.
-      //  const _exhaustive: never = action;
-      return state;
-    }
     case "TRANSFER_START": {
       return {
         ...state,
@@ -145,6 +169,12 @@ export function walletReducer(
         ...state,
         loading: { ...state.loading, transfer: false },
       };
+    }
+
+    default: {
+      // If you ever add a new action and forget to handle it, TypeScript can help.
+      // const _exhaustive: never = action;
+      return state;
     }
   }
 }
